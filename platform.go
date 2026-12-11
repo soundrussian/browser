@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/soundrussian/browser/v2/matchers"
 	"github.com/soundrussian/browser/v2/platforms"
 	"github.com/soundrussian/browser/v2/utils"
 )
@@ -91,9 +92,26 @@ func (p *Platform) Name() string {
 	return p.getMatcher().Name()
 }
 
-// Version returns the version of the platform.
+var safariVersionToken = regexp.MustCompile(`\bVersion/(\d+(?:\.\d+)*)(?:\s|$)`)
+
+// Version returns the version of the platform. For iOS Safari with a frozen OS
+// token, it estimates the iOS version from the Safari version.
+// See https://webkit.org/blog/17333/webkit-features-in-safari-26-0/.
 func (p *Platform) Version() string {
-	return p.getMatcher().Version()
+	matcher := p.getMatcher()
+	version := matcher.Version()
+	if _, ok := matcher.(*platforms.IOS); !ok || (version != "18.6" && version != "18.6.2") {
+		return version
+	}
+
+	token := safariVersionToken.FindStringSubmatch(p.userAgent)
+	if len(token) != 0 && utils.VersionGTE(token[1], "26") {
+		browser := Browser{userAgent: p.userAgent}
+		if _, ok := browser.getMatcher().(*matchers.Safari); ok {
+			return token[1]
+		}
+	}
+	return version
 }
 
 // IsAdobeAir returns true if the user agent string matches Adobe AIR.

@@ -67,6 +67,36 @@ func TestPlatformName(t *testing.T) {
 	})
 }
 
+func TestPlatformIOSVersion(t *testing.T) {
+	const prefix = "Mozilla/5.0 (iPhone; CPU iPhone OS "
+	const webkit = " like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) "
+	const safari = " Mobile/15E148 Safari/604.1"
+
+	tests := []struct {
+		name, os, browser, want string
+	}{
+		{"Safari with frozen OS", "18_6", "Version/26.6" + safari, "26.6"},
+		{"Safari with frozen OS patch", "18_6_2", "Version/27.2" + safari, "27.2"},
+		{"Safari on iOS 18", "18_6", "Version/18.6" + safari, "18.6"},
+		{"Safari with reported OS", "26_6_1", "Version/26.6" + safari, "26.6.1"},
+		{"Safari without Version token", "18_6", "Mobile/15E148 Safari/604.1", "18.6"},
+		{"Chrome with reported OS", "27_2_1", "CriOS/158.0.8127.86" + safari, "27.2.1"},
+		{"Chrome with Version token", "18_6", "CriOS/158.0.8127.86 Version/26.6" + safari, "18.6"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			platform, err := NewPlatform(prefix + tt.os + webkit + tt.browser)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := platform.Version(); got != tt.want {
+				t.Fatalf("Version() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestPlatformIsAdobeAir(t *testing.T) {
 	Convey("Given a user agent string", t, func() {
 		Convey("When the platform is Adobe AIR", func() {
