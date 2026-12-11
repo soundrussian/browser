@@ -77,6 +77,8 @@ func TestPlatformIOSVersion(t *testing.T) {
 	}{
 		{"Safari with frozen OS", "18_6", "Version/26.6" + safari, "26.6"},
 		{"Safari with frozen OS patch", "18_6_2", "Version/27.2" + safari, "27.2"},
+		{"Safari with a different iOS 18 token", "18_7_3", "Version/26.6" + safari, "26.6"},
+		{"Safari with iOS 18.0 token", "18_0", "Version/26.6" + safari, "26.6"},
 		{"Safari on iOS 18", "18_6", "Version/18.6" + safari, "18.6"},
 		{"Safari with reported OS", "26_6_1", "Version/26.6" + safari, "26.6.1"},
 		{"Safari without Version token", "18_6", "Mobile/15E148 Safari/604.1", "18.6"},

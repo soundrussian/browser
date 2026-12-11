@@ -100,7 +100,7 @@ var safariVersionToken = regexp.MustCompile(`\bVersion/(\d+(?:\.\d+)*)(?:\s|$)`)
 func (p *Platform) Version() string {
 	matcher := p.getMatcher()
 	version := matcher.Version()
-	if _, ok := matcher.(*platforms.IOS); !ok || (version != "18.6" && version != "18.6.2") {
+	if _, ok := matcher.(*platforms.IOS); !ok || !strings.HasPrefix(version, "18") {
 		return version
 	}
 
