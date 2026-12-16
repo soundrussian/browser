@@ -74,6 +74,43 @@ func TestBotIsBot(t *testing.T) {
 				})
 			})
 		})
+
+		Convey("When the user agent is an exception", func() {
+			// These user agents contain bot keywords ("search", "bot"),
+			// but belong to in-app browsers listed in bot_exceptions.yml.
+			// Exceptions are matched case-insensitively.
+			exceptions := map[string]string{
+				"YaSearchBrowser on Android": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
+					"Chrome/131.0.0.0 YaSearchBrowser/24.12.0 Mobile Safari/537.36",
+				"YaSearchBrowser on iOS": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) " +
+					"Version/17.5 YaBrowser/24.12.0 YaApp_iOS/2412.0 YaApp_iOS_Browser/2412.0 Safari/604.1 SA/3 YaSearchBrowser/24.12.0",
+				"YandexSearchBrowser": "Mozilla/5.0 (Linux; Android 9; SM-G960F) AppleWebKit/537.36 (KHTML, like Gecko) " +
+					"Version/4.0 Chrome/74.0.3729.136 Mobile Safari/537.36 YandexSearch/7.52 YandexSearchBrowser/7.52",
+				"Pinterest on Android": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
+					"Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36 [Pinterest/Android] Searchbot",
+				"Pinterest on iOS": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) " +
+					"Mobile/15E148 [Pinterest/iOS] Searchbot",
+			}
+
+			for name, userAgent := range exceptions {
+				Convey(name, func() {
+					Convey("It returns false", func() {
+						b, _ := NewBot(userAgent)
+
+						So(b.IsBot(), ShouldBeFalse)
+					})
+				})
+			}
+		})
+
+		Convey("When the user agent only resembles an exception", func() {
+			Convey("It returns true", func() {
+				b, _ := NewBot("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
+					"Chrome/131.0.0.0 Mobile Safari/537.36 Research/1")
+
+				So(b.IsBot(), ShouldBeTrue)
+			})
+		})
 	})
 }
 
