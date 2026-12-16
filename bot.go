@@ -130,8 +130,10 @@ func (b *Bot) getMatcher() Matcher {
 
 // exception returns true if the user agent is an exception
 func (b *Bot) exception() bool {
+	ua := strings.ToLower(b.userAgent)
+
 	for _, e := range b.exceptions {
-		if strings.Contains(b.userAgent, e) {
+		if strings.Contains(ua, e) {
 			return true
 		}
 	}
